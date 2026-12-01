@@ -2,14 +2,21 @@
 import json, time, urllib.parse
 from common import http, ROOT
 
-ENDPOINT = "https://overpass-api.de/api/interpreter"
+ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+             "https://overpass.kumi.systems/api/interpreter"]
 
 def fetch(iso):
     q = f"""[out:json][timeout:600];
 area["ISO3166-2"="{iso}"][admin_level=4]->.a;
 nwr["amenity"="place_of_worship"]["religion"~"^(shinto|buddhist)$"](area.a);
 out center tags;"""
-    return json.loads(http(ENDPOINT, data=urllib.parse.urlencode({"data": q}).encode(), timeout=900))
+    last = None
+    for ep in ENDPOINTS:
+        try:
+            return json.loads(http(ep, data=urllib.parse.urlencode({"data": q}).encode(), timeout=900, tries=3))
+        except Exception as e:
+            last = e; print("  endpoint failed", ep, e, flush=True)
+    raise last
 
 def main():
     d = ROOT / "raw/osm"; d.mkdir(parents=True, exist_ok=True)
