@@ -44,7 +44,12 @@ def main(limit=None):
             thumbs = c.get("thumbnailUrl") or []
             keep.append({"t": title[:120], "u": c.get("linkUrl"), "p": c.get("provider"), "r": rights,
                          "img": thumbs[0] if thumbs and rights in EMBED_OK else None, "y": c.get("temporal") if isinstance(c.get("temporal"), str) else None})
-            if len(keep) >= 10: break
+        order = {"pdm": 0, "cc0": 0, "ccby": 1, "ccbysa": 1}
+        seen, uniq = set(), []
+        for d in sorted(keep, key=lambda d: (order.get(d["r"], 2), 0 if d["img"] else 1)):
+            if d["t"] in seen: continue
+            seen.add(d["t"]); uniq.append(d)
+        keep = uniq[:10]
         if keep:
             out[r.get("pref") or "JP-00"][r["id"]] = [{k: v for k, v in d.items() if v} for d in keep]
         if i % 200 == 0: print(" ", i, sum(len(v) for v in out.values()), flush=True)
