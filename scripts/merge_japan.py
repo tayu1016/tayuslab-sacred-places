@@ -7,6 +7,7 @@ spec = importlib.util.spec_from_file_location("ref", ROOT / "scripts/deity_keys.
 ref = importlib.util.module_from_spec(spec); spec.loader.exec_module(ref)
 
 SHIKINAI, RONSHA = "Q134917286", "Q135022904"
+MANUAL_LABELS = {"Q10519939": "阿弥陀三尊", "Q10514059": "蔵王権現", "Q1051960": "彦火火出見尊", "Q10016750": "天目一箇神"}
 VARIANTS = str.maketrans("國澤濱嶋嶌齋齊廣櫻龍邊邉寶瀧髙﨑嵜淺靈藏冨ヶヵ", "国沢浜島島斎斉広桜竜辺辺宝滝高崎崎浅霊蔵富ケケ")
 
 def norm(s):
@@ -33,6 +34,9 @@ def main():
         for f in ("types", "deities", "religions", "heritage", "sources", "orders", "ranks", "courts"):
             refs.update(split(r.get(f)))
     lab = labels(refs)
+    # 名前の取得に失敗しやすい項目（Wikidata のラベル）を手で補う
+    for q, ja in MANUAL_LABELS.items():
+        if not (lab.get(q) or {}).get("ja"): lab[q] = {**(lab.get(q) or {}), "ja": ja}
     L = lambda q: (lab.get(q) or {}).get("ja") or (lab.get(q) or {}).get("en") or q
 
     recs, by_pref = {}, defaultdict(list)
